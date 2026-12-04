@@ -2,199 +2,127 @@
 title: "BST260 Final Project Proposal"
 author: "Liuxi Qi"
 date: "2026-11-19"
+bibliography: refs.bib
 vignette: >
   %\VignetteIndexEntry{BST260 Final Project Proposal}
   %\VignetteEngine{quarto::html}
   %\VignetteEncoding{UTF-8}
 ---
-**Project title:** Maternal Age and Low Birth Weight, and Household Income and
-Adult Obesity: Two Analyses of U.S. Public Health Data
 
-## Overview
+## 1. NCHS Birth Database: Maternal Age and Low Birth Weight
 
-This project addresses two public health questions with two different datasets
-encountered in the class:
+### Research Question
 
-1. How is maternal age associated with low birth weight among U.S. live births
-   in 2025? (CDC/NCHS Natality data, processed with `nchsNatality`)
-2. How is household income associated with obesity among U.S. adults?
-   (NHANES, via the `NHANES` R package)
+How is maternal age associated with low birth weight among singleton live births in the United States in 2025?
 
-Each question will be developed as a separate Quarto vignette in the
-`finalproject` R package. The package will be installable from GitHub and the
-pkgdown site will be published at `https://qiliuxi767-eng.github.io/finalproject`.
+### Data and Study Population
 
-## Vignette 1: Maternal Age and Low Birth Weight (U.S. Births, 2025)
+This analysis will use the 2025 Natality Public-Use File from NCHS. Each record represents one live birth. The analysis will include only singleton births. The NCHS user guide will be used to check the file layout and missing-value codes before the data are read with `nchsNatality`.
 
-### Investigative objectives
+### Exposure and Outcome
 
-- **Primary:** Estimate the association between maternal age and the risk of
-  low birth weight (LBW) among singleton live births in the U.S. in 2025.
-- **Secondary:** Assess whether the association is non-linear (elevated risk
-  at both younger and older maternal ages) and how much it changes after
-  adjustment for maternal characteristics.
-- **Sensitivity:** Examine how the association changes when gestational age is
-  added to the model, recognizing that gestational age may lie on the causal
-  pathway between maternal age and birth weight.
+The exposure is maternal age (`MAGER`). Age will be grouped as under 20, 20–24, 25–29, 30–34, 35–39, and 40 or older. The reference group will be ages 25–29.
 
-### Data provenance
+The outcome is low birth weight, which is defined as a recorded birth weight (`DBWT`) below 2,500 g. It will be coded as a binary variable. Missing-value codes will be changed to `NA`. Births with missing maternal age or birth weight will be excluded. The number of excluded records will be reported.
 
-- **Source:** National Center for Health Statistics (NCHS), National Vital
-  Statistics System, Natality Public-Use File for 2025 births, derived from
-  U.S. birth certificates.
-- **Access and processing:** Raw fixed-width file downloaded from the NCHS
-  public-use data site; processed with the `nchsNatality` package
-  (github.com/vjcitn/nchsNatality) into Parquet format.
-- **Documentation:** The NCHS User Guide for the 2025 natality file will be
-  cited for record layout, variable definitions and missing-value codes.
-- **What will be recorded in the vignette:** download URL and date, file name
-  and size, number of records, `nchsNatality` version, and every filtering
-  step with the number of records removed (a flow table from all births to the
-  analytic sample).
+### Adjustment Variables
 
-### Population and unit of analysis
+The adjusted model will include maternal race and Hispanic origin, education, marital status, and live-birth order. These variables were chosen in advance because they may be related to both maternal age at delivery and birth weight. The model will also include infant sex because it is related to birth weight. Only records with complete data for these variables will be included in the adjusted model.
 
-Unit of analysis: an individual live birth. Analytic sample: singleton live
-births in the 2025 file with non-missing birth weight and maternal age.
-Multiple births will be excluded because plurality strongly affects birth
-weight.
+A sensitivity analysis will add gestational age, which may be on the pathway between maternal age and birth weight.
 
-### Variables of interest
+### Data Processing
+### Step 1. Build and Check the Analysis Dataset
 
-Variable names below follow the NCHS record layout and will be verified
-against the processed data.
+The 2025 Natality file will be checked against the NCHS user guide and
+converted to Parquet with `nchsNatality`. The number of records in the
+original file and the Parquet files will be compared to check that all
+records were retained during conversion.
 
-- **Exposure:** maternal age (`MAGER`), in categories (< 20, 20–24, 25–29
-  [reference], 30–34, 35–39, ≥ 40) and as a continuous variable with a
-  natural spline.
-- **Outcome:** LBW, defined as birth weight (`DBWT`) < 2,500 g (binary);
-  missing-value codes set to `NA`.
-- **Potential confounders:** maternal race/Hispanic origin, maternal
-  education, marital status, and parity (live-birth order), chosen a priori as
-  plausible common causes of maternal age and birth weight.
-- **Other covariates:** infant sex.
-- **Sensitivity covariate:** gestational age (weeks).
+DuckDB will read the fields needed for the analysis and select singleton
+live births. Missing-value codes will be recoded using the NCHS user guide.
+Maternal age will be grouped as described above. Low birth weight will be
+coded as 1 for a recorded birth weight below 2,500 g and 0 for a recorded
+birth weight of 2,500 g or more. Records with missing birth weight will
+keep a missing outcome.
 
-### Planned analysis
+Before exclusions for missing age or birth weight, a quality control
+table will show the number of singleton births and the number with
+missing birth weight by birth month and maternal age group. Records with
+missing maternal age will be counted separately. A second table will show
+how many records are kept or excluded at each step, including the
+additional exclusions for missing covariates in the adjusted model.
 
-1. Process the raw file to Parquet with `nchsNatality`; verify record counts
-   against the NCHS documentation.
-2. Use DuckDB and SQL to select variables, recode missing values and run data
-   quality checks (implausible birth weights, missingness by variable).
-3. Descriptive statistics: distribution of maternal age; LBW prevalence
-   overall and by maternal age group; distribution of covariates by maternal
-   age group; missingness table.
-4. Visualization: LBW prevalence (with 95% CIs) by maternal age group and by
-   single year of age.
-5. Logistic regression models: (a) unadjusted, (b) adjusted for the
-   confounders above, (c) spline model for maternal age, (d) sensitivity model
-   adding gestational age. Report odds ratios with 95% CIs.
-6. Because the analytic sample has millions of records, statistical
-   significance alone will not be emphasized; interpretation will focus on
-   effect sizes and absolute differences in LBW prevalence.
+### Step 2. Compare Low Birth Weight Percentages by Maternal Age
 
-### Anticipated limitations
+DuckDB will summarize the number of births with known birth weight and
+the number with low birth weight in each maternal age group. The
+percentage with low birth weight will be calculated by dividing the
+second count by the first.
 
-Observational data, so associations are not causal; residual confounding by
-unmeasured factors (e.g., income, pre-pregnancy health); possible
-misclassification in birth-certificate fields; the 2025 file may be subject to
-later revision by NCHS; and adjustment for gestational age may introduce bias
-if it is a mediator.
+The results table will show both counts and the percentage for each age
+group. This will show which age groups had higher or lower observed
+percentages of low birth weight among singleton births with known maternal
+age and birth weight.
 
-## Vignette 2: Household Income and Adult Obesity (NHANES)
+### Step 3. Estimate the Association Before and After Adjustment
 
-### Investigative objectives
+@Goisis2017 used Finnish birth records to examine whether the association
+between maternal age and low birth weight was still present when births
+within the same family were compared. The analysis of the 2025 U.S.
+Natality data will examine how the association changes after adjustment
+for the characteristics listed above.
 
-- **Primary:** Estimate the association between household income and obesity
-  among U.S. adults aged 20 and older.
-- **Secondary:** Assess whether the association differs by sex.
-- **Methodological:** Compare estimates from the `NHANES` teaching dataset
-  with survey-weighted estimates from `NHANESraw`.
+Two logistic regression models will be fitted. The first model will
+include maternal age group only. The second model will also include the
+prespecified adjustment variables. Both models will use the same
+complete-case sample so that changes in the estimates can be compared
+on the same set of births.
 
-### Data provenance
+The results table will report unadjusted and adjusted odds ratios with
+95% confidence intervals. Each maternal age group will be compared with
+the 25–29 age group. A sensitivity analysis will add gestational age to
+the adjusted model and report how the estimates change.
 
-- **Source:** CDC National Center for Health Statistics, National Health and
-  Nutrition Examination Survey (NHANES), 2009–2010 and 2011–2012 cycles.
-- **Access:** the `NHANES` R package (CRAN), datasets `NHANES` and
-  `NHANESraw`; package version will be recorded.
-- **Important provenance note:** `NHANES` is a resample of 10,000
-  participants constructed so that it can be analyzed approximately as a
-  simple random sample of the U.S. population. `NHANESraw` contains the
-  original participants with survey weights (`WTMEC2YR`) and design variables
-  (`SDMVPSU`, `SDMVSTRA`). This distinction will be documented in the
-  vignette.
-- **Documentation:** package help pages and the NHANES documentation from
-  CDC for variable definitions; filtering steps and sample sizes will be
-  reported in a flow table.
+### Interpretation
 
-### Population and unit of analysis
+The results will describe an association among singleton live births. Some information on birth certificates may be recorded incorrectly. Maternal characteristics that are not measured in the file may also affect the results.
 
-Unit of analysis: an individual participant. Analytic sample: adults aged
-20 and older with non-missing BMI and income; pregnant participants will be
-excluded if pregnancy status is available.
+## 2. NHANES: Family Income and Adult Obesity
 
-### Variables of interest
+### Research Question
 
-- **Exposure:** household income, using the income-to-poverty ratio
-  (`Poverty`) in categories (< 1.3, 1.3–3.5, ≥ 3.5) as the main measure, with
-  household income category (`HHIncome`) as an alternative.
-- **Outcome:** obesity, defined as BMI ≥ 30 kg/m² (binary), from measured
-  BMI (`BMI`).
-- **Potential confounders:** age, sex (`Gender`), and race/ethnicity
-  (`Race1`).
-- **Considered but not adjusted for in the main model:** education, physical
-  activity and diet-related variables, which may be on the pathway between
-  income and obesity; they may be used in secondary models.
+How well do logistic regression and a radial basis function support vector machine distinguish adults with and without obesity using the family income-to-poverty ratio and demographic variables in the 2009–2012 NHANES teaching data?
 
-### Planned analysis
+### Data and Study Population
 
-1. Inspect variable definitions and missingness; construct the analytic
-   sample.
-2. Descriptive statistics: participant characteristics overall and by income
-   group (Table 1); obesity prevalence and BMI distribution by income group.
-3. Visualization: obesity prevalence by income group, stratified by sex;
-   BMI distribution by income group.
-4. Logistic regression models: unadjusted and adjusted for age, sex and
-   race/ethnicity; an income × sex interaction model for the secondary
-   objective. Report odds ratios with 95% CIs.
-5. Survey-weighted analysis with `NHANESraw` using the `survey` package
-   (weights, strata and PSUs; two-year weights divided by two when combining
-   cycles), and comparison with the unweighted `NHANES` results.
+This analysis will use data from the 2009–2010 and 2011–2012 survey cycles in the `NHANES` R package. The unit of analysis is one adult participant. The analysis will include adults aged 20 years or older. Participant IDs will be checked because the resampled teaching dataset may include more than one record for the same person. Pregnant participants will be excluded if pregnancy status is available.
 
-### Anticipated limitations
+### Exposure and Outcome
 
-Cross-sectional design, so the direction of the association cannot be
-established (income may affect obesity and vice versa); residual confounding;
-BMI is an imperfect measure of adiposity; missing income data may not be
-missing at random; data from 2009–2012 may not reflect current patterns.
+The main predictor is the family income-to-poverty ratio (`Poverty`). For the descriptive table and figure, the ratio will be divided into three groups: 1.30 or below, above 1.30 through 3.50, and above 3.50. These cutoffs come from @Ogden2017. Both models will use the original continuous ratio.
 
-## Structure of the final report in each vignette
+The outcome is obesity, which is defined as a measured BMI of at least 30 kg/m². BMI will be left out of the set of predictors because it is used to define the outcome. Both models will use the same records with complete data for the outcome and all predictors. The number of records excluded due to missing data will be reported.
 
-1. Introduction and investigative objectives
-2. Data provenance and analytic sample (flow table)
-3. Descriptive statistics and figures
-4. Statistical models and results
-5. Discussion: findings, limitations and next steps
+### Prespecified Covariates
 
-## Expected deliverables
+Both models will include age, sex, and race and ethnicity. These variables were chosen in advance because they may be related to both income and obesity. @Ogden2017 reported that the relationship between income and obesity prevalence varied across demographic groups.
 
-- A valid R package named `finalproject`, installable with
-  `devtools::install_github("qiliuxi767-eng/finalproject")`.
-- Two reproducible Quarto vignettes, one per dataset.
-- A publicly accessible pkgdown site on GitHub Pages.
+### Analysis and Planned Outputs
 
-## Timeline
+A table and figure will show the percentage of participants with obesity in each income group, separately by sex. Logistic regression will serve as the baseline model. The second model will be a support vector machine with a radial basis function kernel (RBF SVM), which can learn a nonlinear boundary between the two groups [@CortesVapnik1995].
 
-- Week of Nov 23: process the natality file; build both analytic samples;
-  descriptive statistics.
-- Week of Nov 30: regression and survey-weighted models; figures.
-- Following week: write findings and limitations; final pkgdown build and
-  check that the package installs from GitHub.
+Both models will use the same predictors and the same test set. All records from the same participant will stay together when the data are split into training and test sets. The same rule will apply to the cross-validation folds used for SVM tuning. Scaling and tuning will use only the training data. The models will be compared using ROC AUC on the held-out test set.
 
-## Questions for the teaching team
+### Interpretation
 
-- For the natality analysis, is it acceptable to store only a processed,
-  reduced extract (selected variables) in the package, given the size of the
-  full file?
-- Is the survey-weighted comparison with `NHANESraw` an appropriate scope for
-  the NHANES vignette?
+The results will show how well each model distinguishes adults with and without obesity in the teaching dataset. Income and obesity were measured in the same survey, so the analysis cannot establish which came first. Missing data and resampling may affect how broadly the results apply.
+
+## Deliverables
+
+The `finalproject` R package will contain two Quarto vignettes, one for each dataset. The `README.md` will summarize the project and link to the public site at <https://qiliuxi767-eng.github.io/finalproject/>.
+
+## References
+
+::: {#refs}
+:::
