@@ -10,9 +10,10 @@
 <link href="deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Exploring Public Health Disparities in the United States">
-<meta name="description" content="This package explores public health disparities in the United States using publicly available datasets. It examines relationships between demographic, socioeconomic, and health outcomes through descriptive statistics and visualizations. The package provides reproducible analyses and reports developed for the BST260 final project.">
-<meta property="og:description" content="This package explores public health disparities in the United States using publicly available datasets. It examines relationships between demographic, socioeconomic, and health outcomes through descriptive statistics and visualizations. The package provides reproducible analyses and reports developed for the BST260 final project.">
+<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><link href="extra.css" rel="stylesheet">
+<meta property="og:title" content="Exploring Public Health Disparities in the United States">
+<meta name="description" content="Two observational studies of low birth weight and adult obesity.">
+<meta property="og:description" content="Two observational studies of low birth weight and adult obesity.">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -35,8 +36,10 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="articles/instructions.html">Instructions for BST260 projects, 2026</a></li>
-    <li><a class="dropdown-item" href="articles/stubs.html">Stubs for BST260 projects, 2026</a></li>
+<li><a class="dropdown-item" href="articles/births.html">NCHS Birth Database: How Does Low Birth Weight Prevalence Vary by Maternal Age?</a></li>
+    <li><a class="dropdown-item" href="articles/income.html">NHANES: How Do Logistic Regression, Support Vector Machines, and Random Forests Compare in Classifying Adult Obesity?</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><a class="dropdown-item" href="articles/index.html">More articles...</a></li>
   </ul>
 </li>
       </ul>
@@ -55,10 +58,34 @@
   <main id="main" class="col-md-9"><div class="section level1">
 <div class="page-header"><h1 id="finalproject">finalproject<a class="anchor" aria-label="anchor" href="#finalproject"></a>
 </h1></div>
-<p>Instructions and template for projects for 2026 HSPH BST260</p>
-<p>Your project will be a working GitHub pages site that presents your interpretation of features of public health datasets.</p>
-<p>Please see <a href="https://vjcitn.github.io/bst260project-template/articles/instructions.html" class="external-link">instructions</a> to set up the infrastructure for your project and to learn about available datasets</p>
-<p>Please see <a href="https://vjcitn.github.io/bst260project-template/articles/stubs.html" class="external-link">project suggestion text</a> for some suggestions of how you might proceed with project work on selected datasets. More content will be added to this page in the near future.</p>
+<div class="section level2">
+<h2 id="exploring-public-health-disparities-in-the-united-states">Exploring public health disparities in the United States<a class="anchor" aria-label="anchor" href="#exploring-public-health-disparities-in-the-united-states"></a>
+</h2>
+<p>Explore two questions about US health data. The birth records study examines how an association changes after adjustment. The adult survey study tests whether more flexible models improve classification when the predictors stay the same.</p>
+<div class="section level3">
+<h3 id="nchs-birth-database-how-does-low-birth-weight-prevalence-vary-by-maternal-age">
+<a href="https://qiliuxi767-eng.github.io/finalproject/articles/births.html">NCHS Birth Database: How Does Low Birth Weight Prevalence Vary by Maternal Age?</a><a class="anchor" aria-label="anchor" href="#nchs-birth-database-how-does-low-birth-weight-prevalence-vary-by-maternal-age"></a>
+</h3>
+<p>Among 3,506,671 singleton births in the 2025 US natality file with usable age and weight, 6.93% weighed less than 2,500 g. Prevalence was highest below age 20 (10.29%), yet the largest number of cases occurred at ages 30–34. Follow the records from a fixed-width file to monthly Parquet files, then see how adjustment changed the age comparisons.</p>
+</div>
+<div class="section level3">
+<h3 id="nhanes-how-do-logistic-regression-support-vector-machines-and-random-forests-compare-in-classifying-adult-obesity">
+<a href="https://qiliuxi767-eng.github.io/finalproject/articles/income.html">NHANES: How Do Logistic Regression, Support Vector Machines, and Random Forests Compare in Classifying Adult Obesity?</a><a class="anchor" aria-label="anchor" href="#nhanes-how-do-logistic-regression-support-vector-machines-and-random-forests-compare-in-classifying-adult-obesity"></a>
+</h3>
+<p>Using the same income and demographic predictors, logistic regression achieved a test AUC of 0.612, random forest 0.608 and the radial basis function SVM 0.565. See how the models were tuned and why a small difference on one test set offers limited evidence for choosing a classifier.</p>
+</div>
+</div>
+<div class="section level2">
+<h2 id="reproducing-the-site">Reproducing the site<a class="anchor" aria-label="anchor" href="#reproducing-the-site"></a>
+</h2>
+<p>With R 4.5 or later, Quarto CLI and the R packages pkgdown, quarto, knitr and rmarkdown installed, run these commands in a terminal.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/qiliuxi767-eng/finalproject.git</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="bu">cd</span> finalproject</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="ex">R</span> CMD INSTALL .</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">-e</span> <span class="st">'pkgdown::build_site(preview = FALSE)'</span></span></code></pre></div>
+<p>Open <code>docs/index.html</code>. The articles use saved aggregate tables and plots. Rebuilding them does not require downloading individual birth records.</p>
+<p>To regenerate results, install the analysis packages in DESCRIPTION, including <a href="https://github.com/vjcitn/nchsNatality" class="external-link">nchsNatality</a>. In <a href="https://github.com/qiliuxi767-eng/finalproject/tree/main/inst/scripts" class="external-link">the scripts</a>, set NATALITY_DIR to the folder containing the extracted US file and the natality_2025_parquet directory. The default is two levels above the repository root. Run scripts 01–09 followed by 14 for births and 10, 11, 12, 12b and 13 for NHANES from the repository root. Reinstall and rebuild after updating results. Keep individual records outside the repository.</p>
+</div>
 </div>
   </main><aside class="col-md-3"><div class="links">
 <h2 data-toc-skip>Links</h2>

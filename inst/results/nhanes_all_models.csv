@@ -1,0 +1,4 @@
+"Model","Test_AUC","Training_N","Test_N"
+"Logistic Regression",0.611762717485585,3364,842
+"RBF SVM",0.565038394816063,3364,842
+"Random Forest",0.607996581458238,3364,842

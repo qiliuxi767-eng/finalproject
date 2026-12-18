@@ -1,4 +1,15 @@
-url: https://github.com/vjcitn/bst260project-template
+url: https://qiliuxi767-eng.github.io/finalproject/
 template:
   bootstrap: 5
 
+
+articles:
+- title: Research Articles
+  navbar: ~
+  contents:
+  - births
+  - income
+
+- title: internal
+  contents:
+  - proposal

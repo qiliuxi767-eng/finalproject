@@ -1,0 +1,164 @@
+---
+title: "NCHS Birth Database: How Does Low Birth Weight Prevalence Vary by Maternal Age?"
+author: "Liuxi Qi"
+format: html
+bibliography: refs.bib
+vignette: >
+  %\VignetteIndexEntry{NCHS Birth Database: How Does Low Birth Weight Prevalence Vary by Maternal Age?}
+  %\VignetteEngine{quarto::html}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r}
+#| include: false
+prevalence_pct <- function(cases, total) 100 * cases / total
+tab <- function(name) {
+  read.csv(system.file("results", paste0(name, ".csv"),
+                       package = "finalproject", mustWork = TRUE))
+}
+show_table <- function(x) knitr::kable(x, format = "pipe", row.names = FALSE,
+  col.names = gsub("_", " ", names(x)), format.args = list(big.mark = ","))
+```
+
+## Reviewing prior studies
+
+A US study of full-term first births [@Teasdale2026] examined differences at the extremes of maternal age. In Finland, @Goisis2017 found that comparisons within families changed the apparent association with older maternal age. These findings motivated two questions. Does the age pattern appear in a broader US singleton cohort, and how does it change after accounting for measured characteristics?
+
+A regional study in China also examined maternal age and adverse birth weight outcomes [@Huang2025]. The populations and eligibility rules differ across studies. Here I include singleton births of all birth orders and gestational durations in one US calendar year. This lets me compare the observed burden across age groups and examine whether the pattern persists when groups are compared at similar measured characteristics.
+
+## Defining the population
+
+The [NCHS public-use files](https://www.cdc.gov/nchs/data_access/Vitalstatsonline.htm) record individual live births. I used the 2025 US occurrence file, `Nat2025PublicUS.c20260624.r20260922.txt`. The geographic target is births occurring in the 50 states and DC, including births to nonresidents. Resident-based totals can differ.
+
+## Parsing birth records
+
+Each variable occupies a specified range of positions. The [2025 user guide](https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Dataset_Documentation/DVS/natality/UserGuide2025.pdf) was the coding reference [@BirthGuide]. The file check reported CRLF endings and 1,345 characters per sampled record versus 1,330 documented. I kept the original file intact and inspected 1,000 records before conversion. The length discrepancy is a reason to check extracted values. Matching row counts alone cannot establish correct field positions.
+
+[nchsNatality](https://github.com/vjcitn/nchsNatality) packed the records into 12 monthly Parquet files. DuckDB could then read selected columns directly. The original record count, Parquet count and sum of monthly counts all equaled 3,619,990. The query returned 236 columns. A row represents one live birth. The file is national, so a restriction on one state's reporting can affect the completeness of a particular field across the whole file.
+
+The extracted text occupied about 4.5 GiB. The 12 Parquet files together occupied about 82 MiB on my machine. Fixed-width records reserve space for every field, including blanks. Parquet stores values by column, so repeated codes can compress efficiently. The smaller disk footprint does not measure peak memory use. I checked the monthly counts separately to look for missing partitions.
+
+The following example counts all records before applying eligibility criteria. The monthly missingness table below uses only singleton births.
+
+```sql
+SELECT DOB_MM, COUNT(*) AS births
+FROM read_parquet('natality_2025_parquet/*.parquet')
+GROUP BY DOB_MM ORDER BY DOB_MM
+```
+
+## Selecting the cohort
+
+I restricted the analysis to singletons (`DPLURAL = 1`) because multiple births have a different birth weight distribution. Maternal age (`MAGER`) uses codes 12–50 with grouped endpoints. Valid birth weights (`DBWT`) range from 227 to 8,165 g. Code 9999 means unknown. A birth weighing exactly 2,500 g is outside the low birth weight group.
+
+```{r}
+#| echo: false
+show_table(tab("cohort_flow"))
+```
+
+The third row defines the prevalence denominator. The next row requires recorded maternal race and Hispanic origin (`MRACEHISP` 1–7), education (`MEDUC` 1–8 with `F_MEDUC = 1`), live birth order (`LBO_REC` 1–8) and infant sex (M or F). The last row additionally requires an obstetric estimate of 17–47 weeks.
+
+Among all births, 109,927 were part of multiple deliveries. The singleton file had no missing maternal age codes. Its 3,392 unusable weights account for the entire next reduction in sample size. The age codes at the endpoints pool ages 10–12 and 50 or older, which limits interpretation at the extremes.
+
+## Assessing missing weights
+
+Of 3,510,063 singletons, 3,392 lacked usable weight (0.097%). Missingness ranged from 0.0803% in January to 0.1227% in November. Both sets of margins reconcile to the same totals.
+
+```{r}
+#| echo: false
+a <- tab("natality_age_qc")
+show_table(a[match(tab("age_summary")$age_group, a$age_group), ])
+```
+
+### Checking monthly counts
+
+```{r}
+#| echo: false
+show_table(tab("natality_monthly_qc"))
+```
+
+Even if all missing weights were above the threshold or all were below it, overall singleton prevalence would fall between **6.92% and 7.02%**. These bounds address missing weight only.
+
+```{r}
+round(prevalence_pct(c(242848, 242848 + 3392), rep(3510063, 2)), 2)
+```
+
+Age-specific missingness ranged from 0.0717% below age 20 to 0.1090% at age 40 or older. The largest missing count was at ages 25–29 (1,025), a much larger group. Comparing percentages prevents that count from being mistaken for the highest rate of missingness.
+
+## Handling missing covariates
+
+I omitted marital status because 394,391 records in the full file lacked this field. The user guide describes restrictions on reporting marital status for California. Requiring this variable could change the geographic composition of the sample.
+
+Following the emphasis on transparent reporting in the TARMOS framework [@Lee2021], I kept all eligible births for prevalence and reported the additional 91,998 exclusions for regression. @Hughes2019 explain why the pattern of missingness matters. Complete cases may differ systematically from excluded births, even when the excluded proportion is small.
+
+## Comparing prevalence
+
+The cohort selection yielded 3,506,671 eligible births. Of these, 242,848 weighed less than 2,500 g (6.93%).
+
+```{r}
+#| echo: false
+a <- tab("age_summary")
+a$lbw_percentage <- round(prevalence_pct(a$lbw_births,a$total_births),2)
+show_table(a)
+```
+
+![Observed prevalence by maternal age. The dashed line marks overall prevalence.](figures/lbw_prevalence.png)
+
+Mothers aged 30–34 had the lowest observed percentage but accounted for the largest number of low birth weight births (67,807). This group also had the most births overall.
+
+The absolute difference between mothers under 20 and those aged 25–29 was 3.98 percentage points, about 40 additional low birth weight births per 1,000 observed births. At ages 40 or older the corresponding difference was 3.07 points. The two groups aged 25–29 and 30–34 differed by only 0.02 points.
+
+## Estimating odds ratios
+
+Both logistic models used the same 3,414,673 complete cases. I grouped births with identical predictors and modeled counts of low and other birth weights using a binomial likelihood. The adjusted model included maternal race and Hispanic origin, education, live birth order and infant sex as categorical variables. They describe differences in social context, reproductive history and infant characteristics. Race and ethnicity are social categories.
+
+Using the same complete cases for both models avoids changing the sample when covariates enter the model. This excludes 2.62% of the descriptive cohort. The crude odds ratios can therefore differ slightly from odds ratios reconstructed from the prevalence table. For each combination of predictors, the binomial response contains the number of cases and the number of noncases. Each birth contributes once, even when thousands of records share a row.
+
+The table gives odds ratios and 95% Wald confidence intervals relative to ages 25–29 (OR 1). These are model-based intervals and do not capture systematic error.
+
+```{r}
+#| echo: false
+r <- tab("regression_results")
+compare <- function(first,second) {
+  x <- subset(r, model == first)
+  y <- subset(r, model == second)
+  stopifnot(identical(x$age_group,y$age_group))
+  fmt <- function(z) sprintf("%.3f (%.3f–%.3f)",z$OR,z$lower_ci,z$upper_ci)
+  z <- data.frame(x$age_group,fmt(x),fmt(y))
+  names(z) <- c("Age",first,second)
+  show_table(z)
+}
+compare("Unadjusted","Adjusted")
+```
+
+![Age group odds ratios with 95% confidence intervals.](figures/maternal_age_forest.png)
+
+For mothers under 20 the OR fell from 1.708 to 1.036. For those aged 40 or older it rose from 1.535 to 1.749. The latter corresponds to about 75% higher adjusted odds. Differences between crude and adjusted ORs can reflect both covariate distributions and the noncollapsibility of odds ratios. They cannot quantify the fraction explained by confounding.
+
+The 30–34 group illustrates why the two summaries answer different questions. The crude OR was 0.996 (95% CI 0.984–1.007), close to equal odds. The adjusted OR was 1.128 (1.115–1.142). At ages 20–24, the estimate moved from 1.216 to 0.958. Education and birth order are closely tied to age, so some adjusted comparisons involve groups with quite different life histories.
+
+## Modeling nonlinear associations
+
+Natural cubic splines allow the slope to change with age. The curves display predictions at ages 15–45. The unadjusted curve reached its lowest displayed value around 29, while the adjusted curve was nearly flat at ages 23–25. Some combinations of education, birth order and young age may have little support in the data. The curves cannot identify an optimal age for pregnancy.
+
+![Model predictions across maternal age.](figures/maternal_age_spline.png)
+
+At age 24, the predicted percentages were 6.89% before adjustment and 6.04% after adjustment. At age 40 they were 8.37% and 9.53%. These are model predictions for single ages, whereas the bars summarize observed births within age bands. The difference matters particularly for the open-ended 40+ category.
+
+## Adjusting for gestational age
+
+I refitted the adjusted model in 3,413,512 births with valid gestation and then added gestational week as a categorical predictor.
+
+```{r}
+#| echo: false
+compare("Adjusted restricted","Gestational age adjusted")
+```
+
+Restricting the sample barely changed the OR for ages 40 and older (1.749 to 1.748). Adding gestational week reduced it to 1.059. Gestational duration may lie on a pathway between age and birth weight. Conditioning on it changes the question and may introduce bias [@Wilcox2011]. This comparison does not establish mediation.
+
+The change went in the opposite direction below age 20. On the same restricted sample, the OR rose from 1.036 to 1.180 after adding gestational week. Birth weight reflects both time in gestation and fetal growth. Comparing births delivered in the same week cannot isolate growth or establish what would happen if delivery were delayed.
+
+## Summarizing findings
+
+Observed prevalence was higher at both ends of the age distribution. The adjusted association was strongest among older mothers. Selection into the complete-case sample and unmeasured differences in maternal health limit causal interpretation.
+
+## References

@@ -1,0 +1,6 @@
+"step","stage","n","excluded","retained_pct"
+1,"All live births",3619990,NA,100
+2,"Singleton live births",3510063,109927,96.96
+3,"Valid maternal age and birth weight",3506671,3392,96.87
+4,"Complete regression covariates",3414673,91998,94.33
+5,"Valid gestational age",3413512,1161,94.3

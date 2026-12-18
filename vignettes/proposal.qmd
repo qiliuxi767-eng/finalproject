@@ -1,7 +1,7 @@
 ---
 title: "BST260 Final Project Proposal"
 author: "Liuxi Qi"
-date: "2026-11-19"
+format: html
 bibliography: refs.bib
 vignette: >
   %\VignetteIndexEntry{BST260 Final Project Proposal}
@@ -9,11 +9,17 @@ vignette: >
   %\VignetteEncoding{UTF-8}
 ---
 
-## 1. NCHS Birth Database: Maternal Age and Low Birth Weight
+**Prepared for the BST260 Teaching Team, Fall 2026**
+
+This document retains the original analysis plan under updated study titles. The notes below each research question describe changes made during analysis.
+
+## 1. NCHS Birth Database: How Does Low Birth Weight Prevalence Vary by Maternal Age?
 
 ### Research Question
 
 How is maternal age associated with low birth weight among singleton live births in the United States in 2025?
+
+**Update, December 18, 2026.** The final models omitted marital status because reporting was incomplete. Both primary logistic models used the same complete cases. I added natural cubic splines to explore how the association varied across age without imposing age groups. For the gestational age analysis, I refitted the adjusted model on the restricted sample before adding gestational week.
 
 ### Data and Study Population
 
@@ -88,11 +94,13 @@ the adjusted model and report how the estimates change.
 
 The results will describe an association among singleton live births. Some information on birth certificates may be recorded incorrectly. Maternal characteristics that are not measured in the file may also affect the results.
 
-## 2. NHANES: Family Income and Adult Obesity
+## 2. NHANES: How Do Logistic Regression, Support Vector Machines, and Random Forests Compare in Classifying Adult Obesity?
 
 ### Research Question
 
 How well do logistic regression and a radial basis function support vector machine distinguish adults with and without obesity using the family income-to-poverty ratio and demographic variables in the 2009–2012 NHANES teaching data?
+
+**Update, December 18, 2026.** The final analysis focuses on classifier performance with a common set of predictors [@Boakye2025; @Jeon2023]. After examining the test results for the two planned classifiers, I added random forest [@Breiman2001] as an exploratory comparison. The same test set was used again, so this comparison should be interpreted cautiously.
 
 ### Data and Study Population
 
